@@ -26,7 +26,7 @@
         "illuminate/translation": "^12.0 || ^13.0 || dev-master",
         "laravel-lang/exceptions": "self.version"
     },
-    "minimum-stability": "stable",
+    "minimum-stability": "dev",
     "autoload": {
         "psr-4": {
             "LaravelLang\\JsonFallback\\": "src/"
@@ -44,7 +44,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "20.0.x-dev"
+            "dev-main": "20.999"
         }
     }
 }
