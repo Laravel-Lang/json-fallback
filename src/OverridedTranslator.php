@@ -31,17 +31,10 @@ final class OverridedTranslator extends Translator
     {
         $locale = $locale ?: $this->locale;
 
-        // For JSON translations, there is only one file per locale, so we will simply load
-        // that file and then we will be ready to check the array for the key. These are
-        // only one level deep so we do not need to do any fancy searching through it.
-        $this->load('*', '*', $locale);
-
-        $line = $this->loaded['*']['*'][$locale][$key] ?? null;
+        $line = $this->getJsonLine($key, $locale);
 
         if ($fallback && $line === null) {
-            $this->load('*', '*', $this->fallback);
-
-            $line = $this->loaded['*']['*'][$this->fallback][$key] ?? null;
+            $line = $this->getJsonLine($key, $this->fallback);
         }
 
         // If we can't find a translation for the JSON key, we will attempt to translate it
@@ -78,5 +71,33 @@ final class OverridedTranslator extends Translator
         }
 
         throw new InvalidTranslationValueException;
+    }
+
+    /**
+     * @param  string  $key
+     * @param  string|null  $locale
+     * @return string
+     */
+    protected function localeForChoice($key, $locale)
+    {
+        $locale = $locale ?: $this->locale;
+
+        if ($this->getJsonLine($key, $locale) === null && $this->getJsonLine($key, $this->fallback) !== null) {
+            return $this->fallback;
+        }
+
+        return parent::localeForChoice($key, $locale);
+    }
+
+    /** @param  string  $key */
+    protected function getJsonLine($key, ?string $locale): mixed
+    {
+        if ($locale === null) {
+            return null;
+        }
+
+        $this->load('*', '*', $locale);
+
+        return $this->loaded['*']['*'][$locale][$key] ?? null;
     }
 }
